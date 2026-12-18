@@ -5,6 +5,7 @@
 <title>Earn Wave</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src='//libtl.com/sdk.js' data-zone='12519109' data-sdk='show_12519109'></script>
 <style>
 :root{--sky:#38bdf8;--sky2:#0ea5e9;--sky3:#0284c7;--mist:#f0f9ff;--ice:#e0f2fe;--line:#bae6fd;--ink:#0c4a6e;--mute:#5b87a8}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -114,6 +115,7 @@ function handle(r){
   if(r.conflict)return conflict(r.appealed);
   if(r.gate)return gate(r.gate);
   S=r;render();
+  try{if(tg.requestWriteAccess&&!localStorage.getItem("ew_wa")){localStorage.setItem("ew_wa","1");tg.requestWriteAccess()}}catch(e){}
 }
 function conflict(done){
   screen("!","Device already linked","This device is already linked to another Earn Wave account.",
@@ -133,7 +135,7 @@ function adBan(t,s,b){return '<div class="ad"><em>AD</em><div class="ic">★</di
 function render(){
   var u=S.user,c=S.cfg,left=S.tasks.filter(function(t){return !t.status}).length;
   var adp=Math.min(u.ad_bal/1,1)*100;
-  var link="https://t.me/"+c.bot+"?startapp="+u.id;
+  var link="https://t.me/"+c.bot+"/"+(c.app||"Wave")+"?startapp="+u.id;
   var home='<div class="hero"><small>Total Balance</small><div class="amt"><span style="font-size:36px;opacity:1">'+f3(u.bal)+'</span> <span>TON</span></div><div class="row"><button class="btn w" onclick="go(\'wallet\')">Withdraw</button><button class="btn w" onclick="go(\'refer\')">Invite &amp; Earn</button></div></div>'
    +'<div class="qh">Quick Actions</div><div class="qgrid"><div class="qc" onclick="go(\'task\')">'+(left?'<span class="bdg">'+left+'</span>':'')+'<i>'+svg(ICO.task,"#fff",2.2)+'</i>Tasks</div><div class="qc" onclick="go(\'refer\')"><i>'+svg(ICO.refer,"#fff",2.2)+'</i>Refer</div><div class="qc" onclick="go(\'wallet\')"><i>'+svg(ICO.wallet,"#fff",2.2)+'</i>Wallet</div><div class="qc" onclick="go(\'lb\')"><i>'+svg(ICO.lb,"#fff",2.2)+'</i>Leaderboard</div></div>'
    +adBan("Boost your earnings today","Watch an ad · +"+f4(c.ad_reward)+" TON","Watch")
@@ -166,11 +168,14 @@ function sendTask(id,p){
 }
 var busy=false;
 function watch(){
-  if(busy)return;busy=true;
+  if(busy)return;
+  if(typeof window.show_12519109!=="function")return toast("Ads unavailable. Turn off ad blocker and retry.");
+  busy=true;
   call("ad_start").then(function(r){
-    if(r.r!=="ok"){busy=false;return toast(r.r==="cap"?"Daily ad limit reached":r.r==="noads"?"No ads available right now":"Try again")}
-    var n=r.wait;ovShow('<div class="bigic" style="width:64px;height:64px;font-size:28px">★</div><h2 style="margin:0 0 4px">'+esc(r.ad.title)+'</h2><p class="sub">Sponsored · stay for <b id="cd">'+n+'</b>s to earn</p><div class="prog"><i id="pg" style="width:0"></i></div>'+(r.ad.link?'<button class="btn g" style="width:100%;margin-top:14px" data-l="'+esc(r.ad.link)+'" onclick="openL(this.dataset.l)">Open sponsor</button>':""));
-    var t0=Date.now(),iv=setInterval(function(){var e=(Date.now()-t0)/1000,left=Math.max(0,Math.ceil(n-e));if($("cd"))$("cd").textContent=left;if($("pg"))$("pg").style.width=Math.min(100,e/n*100)+"%";if(e>=n+0.3){clearInterval(iv);call("ad_claim").then(function(x){ovHide();busy=false;if(x.s)keep(x.s);toast(x.r==="ok"?"+"+f4(S.cfg.ad_reward)+" TON · Ads Wallet":x.r==="cap"?"Daily ad limit reached":"Ad not counted, try again")}).catch(function(){ovHide();busy=false})}},250);
+    if(r.r!=="ok"){busy=false;return toast(r.r==="cap"?"Daily ad limit reached":r.r==="noads"?"No campaigns available right now":"Try again")}
+    var t0=Date.now();
+    var fin=function(){var w=Math.max(0,r.wait*1000+400-(Date.now()-t0));setTimeout(function(){call("ad_claim").then(function(x){busy=false;if(x.s)keep(x.s);toast(x.r==="ok"?"+"+f4(S.cfg.ad_reward)+" TON · Ads Wallet":x.r==="cap"?"Daily ad limit reached":"Ad not counted, try again")}).catch(function(){busy=false;toast("Network error")})},w)};
+    window.show_12519109().then(fin).catch(function(){busy=false;toast("No ad available right now, try again shortly")});
   }).catch(function(){busy=false;toast("Network error")});
 }
 function withdraw(w){
