@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Earn Wave</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--sky:#38bdf8;--sky2:#0ea5e9;--sky3:#0284c7;--mist:#f0f9ff;--ice:#e0f2fe;--line:#bae6fd;--ink:#0c4a6e;--mute:#5b87a8}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--mist);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center}
+#root{width:100%;max-width:460px;background:#fff;min-height:100vh;position:relative;padding-bottom:96px;overflow-x:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 8px}
+.brand{display:flex;gap:10px;align-items:center}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--sky),var(--sky3));display:grid;place-items:center;box-shadow:0 6px 14px rgba(14,165,233,.35)}
+.brand b{font-size:18px;display:block}.brand small{font-size:10.5px;color:var(--mute);letter-spacing:.4px}
+.chip{background:var(--ice);color:var(--sky3);font-weight:700;font-size:12px;padding:7px 11px;border-radius:20px;display:flex;gap:6px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--sky2);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.7);opacity:.4}}
+section{display:none;padding:6px 18px 0;animation:in .45s cubic-bezier(.2,.8,.2,1)}
+section.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h2{font-size:20px;margin:14px 0 4px}h3{font-size:15px;margin:18px 0 10px}
+p.sub{color:var(--mute);font-size:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 8px 22px rgba(14,165,233,.10);margin-bottom:12px}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:20px;color:#fff;background:linear-gradient(135deg,#7dd3fc,var(--sky2) 55%,var(--sky3));box-shadow:0 16px 30px rgba(2,132,199,.30);margin-top:8px}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.18)}
+.hero:before{width:170px;height:170px;right:-50px;top:-60px;animation:float 7s ease-in-out infinite}
+.hero:after{width:110px;height:110px;right:40px;bottom:-60px;animation:float 9s ease-in-out infinite reverse}
+@keyframes float{50%{transform:translate(-14px,12px)}}
+.hero small{opacity:.9;font-size:12px;font-weight:600;position:relative}.hero .amt{font-size:36px;font-weight:800;margin:4px 0 12px;position:relative}.hero .amt span{font-size:16px;opacity:.9}
+.row{display:flex;gap:10px;position:relative}
+.btn{border:0;border-radius:14px;padding:12px 16px;font-weight:700;font-size:14px;cursor:pointer;transition:transform .15s;font-family:inherit}
+.btn:active{transform:scale(.95)}
+.btn.w{background:#fff;color:var(--sky3);flex:1}
+.btn.p{background:linear-gradient(135deg,var(--sky),var(--sky2));color:#fff;box-shadow:0 8px 16px rgba(14,165,233,.35)}
+.btn.g{background:var(--ice);color:var(--sky3)}
+.btn.sm{padding:8px 14px;font-size:12.5px;border-radius:12px}
+.btn[disabled]{opacity:.55;box-shadow:none}
+.qh{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;margin:20px 0 12px}.qh:before{content:"";width:5px;height:20px;border-radius:4px;background:linear-gradient(var(--sky),var(--sky3))}
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.qc{position:relative;background:#fff;border:1px solid var(--line);border-radius:22px;padding:12px 2px 10px;text-align:center;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(14,165,233,.12);transition:transform .2s}
+.qc:active{transform:scale(.94)}
+.qc i{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 7px;border-radius:15px;background:linear-gradient(135deg,var(--sky),var(--sky3));box-shadow:0 6px 12px rgba(14,165,233,.35)}
+.qc svg{width:24px;height:24px}
+.bdg{position:absolute;top:-6px;right:-3px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#fff;color:var(--sky3);border:2px solid var(--sky2);font-size:11px;font-weight:800;display:grid;place-items:center}
+.ad{position:relative;overflow:hidden;border-radius:20px;padding:16px;margin:12px 0;background:linear-gradient(110deg,var(--ice),#fff 60%,var(--ice));border:1px dashed var(--sky);display:flex;align-items:center;gap:12px}
+.ad:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.9) 50%,transparent 70%);transform:translateX(-100%);animation:shine 3.8s infinite;pointer-events:none}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.ad .ic{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--sky),var(--sky3));display:grid;place-items:center;flex:none;color:#fff;font-weight:800}
+.ad b{font-size:14px;display:block}.ad span{font-size:12px;color:var(--mute)}
+.ad em{position:absolute;top:6px;right:10px;font-size:9px;font-style:normal;font-weight:800;color:var(--sky2);letter-spacing:1px}
+.ad .btn{margin-left:auto;flex:none;position:relative;z-index:1}
+.prog{height:9px;background:var(--ice);border-radius:9px;overflow:hidden;margin-top:9px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--sky2));border-radius:9px;transition:width .6s}
+.item{display:flex;align-items:center;gap:12px}
+.item .ic{width:44px;height:44px;border-radius:14px;background:var(--ice);color:var(--sky3);display:grid;place-items:center;flex:none;font-weight:800}
+.item .t{flex:1;min-width:0}.item b{font-size:14px;display:block}.item small{font-size:11.5px;color:var(--mute)}
+.rw{font-weight:800;color:var(--sky3);font-size:13px;white-space:nowrap}
+.link{display:flex;align-items:center;gap:8px;background:var(--mist);border:1px dashed var(--sky);border-radius:14px;padding:10px 12px;font-size:12px;font-weight:600;color:var(--sky3);margin:10px 0}
+.link span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step{display:flex;gap:12px;align-items:center;padding:9px 0}
+.num{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--sky2));color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--mist);border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center}
+.stat b{font-size:18px;color:var(--sky3);display:block}.stat small{font-size:10.5px;color:var(--mute)}
+input,textarea{width:100%;border:1.5px solid var(--line);background:var(--mist);border-radius:14px;padding:13px;font-size:14px;color:var(--ink);outline:0;margin-bottom:10px;font-family:inherit}
+input:focus,textarea:focus{border-color:var(--sky2);background:#fff;box-shadow:0 0 0 4px rgba(56,189,248,.2)}
+.av{width:84px;height:84px;border-radius:50%;margin:10px auto 8px;background:linear-gradient(135deg,var(--sky),var(--sky3));display:grid;place-items:center;font-size:34px;font-weight:800;color:#fff;border:4px solid #fff;box-shadow:0 0 0 3px var(--line),0 10px 22px rgba(14,165,233,.3)}
+.center{text-align:center}
+.wt{display:flex;background:var(--ice);border-radius:16px;padding:4px;margin:10px 0 14px}
+.wt button{flex:1;border:0;background:none;padding:10px;border-radius:12px;font-weight:700;font-size:13px;color:var(--mute);cursor:pointer;font-family:inherit}
+.wt button.on{background:#fff;color:var(--sky3);box-shadow:0 4px 10px rgba(14,165,233,.2)}
+.back{border:0;background:var(--ice);color:var(--sky3);font-weight:700;border-radius:12px;padding:8px 14px;font-size:13px;margin-top:10px;cursor:pointer;font-family:inherit}
+.rk{width:30px;height:30px;border-radius:50%;background:var(--ice);color:var(--sky3);font-weight:800;display:grid;place-items:center;font-size:13px;flex:none}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:460px;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;z-index:5}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:#8fb3cc;padding:6px 10px;border-radius:16px;cursor:pointer;font-family:inherit}
+nav button svg{width:23px;height:23px}
+nav button.on{color:var(--sky3);background:var(--ice)}
+#toast{position:fixed;top:18px;left:50%;transform:translate(-50%,-90px);background:var(--sky3);color:#fff;padding:11px 18px;border-radius:30px;font-weight:700;font-size:13px;box-shadow:0 10px 24px rgba(2,132,199,.4);transition:transform .4s cubic-bezier(.2,.9,.3,1.3);z-index:99;max-width:92vw}
+#toast.on{transform:translate(-50%,0)}
+.full{padding:60px 24px;text-align:center}
+.bigic{width:84px;height:84px;margin:0 auto 14px;border-radius:26px;background:linear-gradient(135deg,var(--sky),var(--sky3));color:#fff;font-size:38px;font-weight:800;display:grid;place-items:center;box-shadow:0 14px 26px rgba(14,165,233,.35)}
+.full .btn{width:100%;margin-top:10px}.full .card{text-align:left;margin-top:14px}
+#ov{position:fixed;inset:0;background:rgba(224,242,254,.92);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;padding:24px}
+#ov.on{display:flex}#ov .box{background:#fff;border-radius:26px;padding:22px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(2,132,199,.25);text-align:center}
+.foot{text-align:center;font-size:11px;color:var(--mute);margin:14px 0}
+</style>
+</head>
+<body>
+<div id="root"><div class="full"><div class="bigic">~</div><h2>Earn Wave</h2><p class="sub">Loading…</p></div></div>
+<div id="ov"><div class="box" id="ovb"></div></div>
+<div id="toast"></div>
+<script>
+var API="https://qcxtajojlkqhgesbciwx.supabase.co/functions/v1/ew-api";
+var tg=window.Telegram&&Telegram.WebApp;
+try{tg.ready();tg.expand();tg.setHeaderColor("#ffffff");tg.setBackgroundColor("#ffffff")}catch(e){}
+var IID=(function(){var v=null;try{v=localStorage.getItem("ew_iid")}catch(e){}if(!v){var a=new Uint8Array(24);crypto.getRandomValues(a);v=Array.from(a).map(function(x){return x.toString(16).padStart(2,"0")}).join("");try{localStorage.setItem("ew_iid",v)}catch(e){}}return v})();
+var S=null,cur="home",wt="ton";
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var f3=function(n){return Number(n).toFixed(3)},f4=function(n){return Number(n).toFixed(4)};
+var tm;function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tm);tm=setTimeout(function(){t.classList.remove("on")},2400)}
+function call(a,d){return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({action:a,initData:tg.initData,installId:IID},d||{}))}).then(function(r){return r.json()})}
+function openL(u){if(!u)return;try{if(/^https?:\/\/t\.me\//.test(u))tg.openTelegramLink(u);else tg.openLink(u)}catch(e){window.open(u,"_blank")}}
+function screen(ic,t,m,x){$("root").innerHTML='<div class="full"><div class="bigic">'+ic+'</div><h2>'+t+'</h2><p class="sub">'+m+'</p>'+(x||"")+'</div>'}
+function boot(){
+  if(!tg||!tg.initData)return screen("!","Open in Telegram","Please open Earn Wave from our Telegram bot to continue.");
+  call("init",{startParam:(tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||""}).then(handle).catch(function(){screen("!","Connection problem","Check your internet and try again.",'<button class="btn p" onclick="boot()">Retry</button>')});
+}
+function handle(r){
+  if(r.error)return screen("!",r.error==="not_configured"?"Setting up":"Session expired",r.error==="not_configured"?"Earn Wave is being set up. Please try again soon.":"Please close and reopen Earn Wave from Telegram.");
+  if(r.blocked)return screen("!","Account "+r.blocked,"This account can't use Earn Wave right now. Contact support if you think this is a mistake.");
+  if(r.conflict)return conflict(r.appealed);
+  if(r.gate)return gate(r.gate);
+  S=r;render();
+}
+function conflict(done){
+  screen("!","Device already linked","This device is already linked to another Earn Wave account.",
+   '<div class="card"><b>Think this is a mistake?</b><p class="sub" style="margin:6px 0 10px">Rewards stay off for this account until our team reviews your appeal.</p>'+(done?'<p class="rw">Appeal sent ✓ We will review it soon.</p>':'<textarea id="ap" rows="3" maxlength="500" placeholder="Explain briefly (e.g. shared family phone)"></textarea><button class="btn p" style="margin:0" onclick="appeal()">Submit appeal</button>')+'</div>');
+}
+function appeal(){var m=$("ap").value.trim();if(m.length<5)return toast("Write a short explanation");call("appeal",{message:m}).then(function(r){if(r.ok)conflict(true);else toast("Could not send appeal")})}
+function gate(ch){
+  screen("+","Join to continue","Join all channels below, then tap Verify Membership.",'<div class="card" style="padding:6px 14px">'+ch.map(function(c){return '<div class="item" style="padding:10px 0"><div class="ic">#</div><div class="t"><b>'+esc(c.title||"Channel")+'</b></div><button class="btn p sm" data-l="'+esc(c.link)+'" onclick="openL(this.dataset.l)">Join Channel</button></div>'}).join("")+'</div><button class="btn p" onclick="verify()">Verify Membership</button>');
+}
+function verify(){call("verify").then(function(r){if(r.gate){toast("Join all channels first");gate(r.gate)}else handle(r)})}
+function keep(s){if(s&&s.ok){S=s;render()}else if(s)handle(s)}
+var NAV=[["home","Home","M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"],["task","Task","M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"],["refer","Refer","M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0"],["wallet","Wallet","M3 7a2 2 0 0 1 2-2h14v4M3 7v11a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2zM16 14h2"],["profile","Profile","M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 21a7 7 0 0 1 14 0"]];
+var ICO={task:NAV[1][2],refer:'M16 8a4 4 0 1 0-8 0 4 4 0 0 0 8 0M4 21a8 8 0 0 1 16 0',wallet:NAV[3][2],lb:"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"};
+var svg=function(p,c,w){return '<svg viewBox="0 0 24 24" fill="none" stroke="'+(c||"currentColor")+'" stroke-width="'+(w||2)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+p+'"/></svg>'};
+var LOGO='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M2 9c3-4 5-4 8 0s5 4 8 0 3-3 4-2"/><path d="M2 16c3-4 5-4 8 0s5 4 8 0 3-3 4-2"/></svg>';
+function adBan(t,s,b){return '<div class="ad"><em>AD</em><div class="ic">★</div><div><b>'+t+'</b><span>'+s+'</span></div><button class="btn p sm" onclick="watch()">'+b+'</button></div>'}
+function render(){
+  var u=S.user,c=S.cfg,left=S.tasks.filter(function(t){return !t.status}).length;
+  var adp=Math.min(u.ad_bal/1,1)*100;
+  var link="https://t.me/"+c.bot+"?startapp="+u.id;
+  var home='<div class="hero"><small>Total Balance</small><div class="amt"><span style="font-size:36px;opacity:1">'+f3(u.bal)+'</span> <span>TON</span></div><div class="row"><button class="btn w" onclick="go(\'wallet\')">Withdraw</button><button class="btn w" onclick="go(\'refer\')">Invite &amp; Earn</button></div></div>'
+   +'<div class="qh">Quick Actions</div><div class="qgrid"><div class="qc" onclick="go(\'task\')">'+(left?'<span class="bdg">'+left+'</span>':'')+'<i>'+svg(ICO.task,"#fff",2.2)+'</i>Tasks</div><div class="qc" onclick="go(\'refer\')"><i>'+svg(ICO.refer,"#fff",2.2)+'</i>Refer</div><div class="qc" onclick="go(\'wallet\')"><i>'+svg(ICO.wallet,"#fff",2.2)+'</i>Wallet</div><div class="qc" onclick="go(\'lb\')"><i>'+svg(ICO.lb,"#fff",2.2)+'</i>Leaderboard</div></div>'
+   +adBan("Boost your earnings today","Watch an ad · +"+f4(c.ad_reward)+" TON","Watch")
+   +'<h3>Ads Campaign</h3><div class="card"><div class="item"><div class="ic">▶</div><div class="t"><b>Ads Wallet</b><small>≈120 ads = 1 TON</small></div><div class="rw">'+u.ads_today+' / '+c.cap+' today</div></div><div class="prog"><i style="width:'+adp+'%"></i></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--mute)"><span>Balance: <b style="color:var(--sky3)">'+f3(u.ad_bal)+'</b> TON</span><button class="btn p sm" onclick="wt=\'ads\';go(\'wallet\')">Withdraw</button></div></div>';
+  var tasks='<h2>Task Center</h2><p class="sub">Complete tasks and earn TON rewards.</p><div style="height:12px"></div>'+(S.tasks.length?S.tasks.map(function(t){var b=t.status==="approved"?'<button class="btn g sm" disabled>Done ✓</button>':t.status==="pending"?'<button class="btn g sm" disabled>In review</button>':'<button class="btn p sm" onclick="doTask('+t.id+')">Start</button>';return '<div class="card"><div class="item"><div class="ic">✓</div><div class="t"><b>'+esc(t.title)+'</b><small>'+esc(t.description||(t.requires_proof?"Proof required":"Quick task"))+'</small></div><div style="text-align:right"><div class="rw" style="margin-bottom:6px">+'+f3(t.reward)+'</div>'+b+'</div></div></div>'}).join(""):'<div class="card center"><p class="sub">No tasks right now. Check back soon!</p></div>')+adBan("Premium offer","Sponsored · Tap to watch","Watch");
+  var refer='<div class="hero" style="text-align:center"><small>Earn per qualified referral</small><div class="amt" style="margin-bottom:6px">'+f3(c.ref_join+c.ref_tasks+c.ref_ads).replace(/0$/,"")+' <span>TON</span></div><small>Invite friends and grow your wave</small></div><div class="card" style="margin-top:14px"><b>Your invite link</b><div class="link"><span id="lnk">'+esc(link)+'</span></div><div class="row"><button class="btn p" style="flex:1" onclick="copyL()">Copy link</button><button class="btn g" style="flex:1" onclick="shareL()">Share</button></div></div>'
+   +'<div class="stats"><div class="stat"><b>'+S.refs.invited+'</b><small>Invited</small></div><div class="stat"><b>'+S.refs.qualified+'</b><small>Qualified</small></div><div class="stat"><b>'+f3(S.refs.earned)+'</b><small>TON earned</small></div></div><h3>How rewards work</h3><div class="card"><div class="step"><div class="num">1</div><div class="item t"><b>Friend joins</b></div><div class="rw">+'+c.ref_join+'</div></div><div class="step"><div class="num">2</div><div class="item t"><b>Completes 3 tasks</b></div><div class="rw">+'+c.ref_tasks+'</div></div><div class="step"><div class="num">3</div><div class="item t"><b>Watches 10 ads</b></div><div class="rw">+'+c.ref_ads+'</div></div></div>'+adBan("Promote & win","Sponsored · Weekly bonus","View");
+  var hist=function(w){var h=S.hist.filter(function(x){return x.wallet===w}).slice(0,8);return h.length?h.map(function(x){return '<div class="card"><div class="item"><div class="ic">'+(x.amount>0?"+":"−")+'</div><div class="t"><b>'+esc(x.kind.replace(/_/g," "))+'</b><small>'+new Date(x.created_at).toLocaleString()+'</small></div><div class="rw">'+(x.amount>0?"+":"")+f4(x.amount)+' TON</div></div></div>'}).join(""):'<div class="card center"><p class="sub">No transactions yet.</p></div>'};
+  var wd=function(w){var ads=w==="ads",bal=ads?u.ad_bal:u.bal,min=ads?c.ads_min:c.ton_min,max=ads?c.ads_max:c.ton_max,fee=ads?c.ads_fee:c.ton_fee;return '<div class="hero"><small>'+(ads?"Ads Wallet · Campaign earnings":"Available to withdraw")+'</small><div class="amt">'+f3(bal)+' <span>TON</span></div><small>'+(ads?"≈120 ads = 1 TON · ":"")+'min '+min+' TON · fee '+fee+' TON</small></div><div class="card" style="margin-top:14px"><b>Withdraw '+(ads?"Ads earnings":"TON")+'</b><div style="height:10px"></div>'+(c.wd?'<input id="wa_'+w+'" placeholder="TON wallet address (UQ…)"><input id="wm_'+w+'" type="number" step="0.01" placeholder="Amount (min '+min+' TON)"><button class="btn p" style="width:100%" onclick="withdraw(\''+w+'\')">Request withdrawal</button>':'<p class="sub">Withdrawals are currently unavailable.</p>')+'</div><h3>History</h3>'+hist(w)};
+  var wallet='<div class="wt"><button class="'+(wt==="ton"?"on":"")+'" onclick="wt=\'ton\';render()">TON Wallet</button><button class="'+(wt==="ads"?"on":"")+'" onclick="wt=\'ads\';render()">Ads Wallet</button></div>'+wd(wt)+adBan("Secure your TON","Sponsored wallet partner","Watch");
+  var profile='<div class="center"><div class="av">'+esc(u.name.charAt(0).toUpperCase())+'</div><h2 style="margin:0">'+esc(u.name)+'</h2><p class="sub">ID '+u.id+' · Level '+(1+Math.floor((u.tasks_done+u.ads_total)/50))+' Wave Rider</p></div><div class="stats" style="margin-top:14px"><div class="stat"><b>'+f3(u.bal+u.ad_bal)+'</b><small>TON</small></div><div class="stat"><b>'+u.tasks_done+'</b><small>Tasks</small></div><div class="stat"><b>'+u.ads_total+'</b><small>Ads</small></div></div>'+adBan("Go further with Earn Wave","Sponsored · Partner perk","View")+'<div class="foot">Earn Wave · Task • Ads • Refer • Earn · Powered by TON</div>';
+  var lbs='<button class="back" onclick="go(\'home\')">‹ Home</button><h2>Leaderboard</h2><p class="sub">Top earners on Earn Wave.</p><div style="height:12px"></div>'+(S.lb.length?S.lb.map(function(x,i){return '<div class="card"'+(x.me?' style="border-color:var(--sky2)"':'')+'><div class="item"><div class="rk">'+(i+1)+'</div><div class="t"><b>'+esc(x.name)+(x.me?" (you)":"")+'</b></div><div class="rw">'+f3(x.earned)+' TON</div></div></div>'}).join(""):'<div class="card center"><p class="sub">No earners yet.</p></div>');
+  var secs={home:home,task:tasks,refer:refer,wallet:wallet,profile:profile,lb:lbs};
+  $("root").innerHTML='<header><div class="brand"><div class="logo">'+LOGO+'</div><div><b>Earn Wave</b><small>Task • Ads • Refer • Earn</small></div></div><div class="chip"><span class="dot"></span>TON Network</div></header>'
+   +Object.keys(secs).map(function(k){return '<section id="s_'+k+'" class="'+(k===cur?"on":"")+'">'+secs[k]+'</section>'}).join("")
+   +'<nav>'+NAV.map(function(n){return '<button class="'+(n[0]===cur||(cur==="lb"&&n[0]==="home")?"on":"")+'" onclick="go(\''+n[0]+'\')">'+svg(n[2])+n[1]+'</button>'}).join("")+'</nav>';
+}
+function go(p){cur=p;render();window.scrollTo(0,0)}
+function copyL(){var t=$("lnk").textContent;try{navigator.clipboard.writeText(t)}catch(e){}toast("Invite link copied ✓")}
+function shareL(){var t=$("lnk").textContent;openL("https://t.me/share/url?url="+encodeURIComponent(t)+"&text="+encodeURIComponent("Join me on Earn Wave and earn TON!"))}
+function ovShow(h){$("ovb").innerHTML=h;$("ov").classList.add("on")}function ovHide(){$("ov").classList.remove("on")}
+function doTask(id){
+  var t=S.tasks.find(function(x){return x.id==id});if(t.link)openL(t.link);
+  if(t.requires_proof){ovShow('<h2 style="margin:0 0 6px">Submit proof</h2><p class="sub" style="margin-bottom:12px">Add your username or a link that shows you completed this task.</p><input id="pf" placeholder="Proof"><div class="row"><button class="btn g" style="flex:1" onclick="ovHide()">Cancel</button><button class="btn p" style="flex:1" onclick="sendTask('+id+',$(\'pf\').value.trim())">Submit</button></div>');return}
+  toast("Verifying task…");setTimeout(function(){sendTask(id)},t.link?4000:600);
+}
+function sendTask(id,p){
+  if(p===""){return toast("Enter proof")}ovHide();
+  call("task",{taskId:id,proof:p}).then(function(r){if(r.r==="notjoined")return toast("Join the channel first");if(r.s)keep(r.s);toast({ok:"Reward added ✓",pending:"Sent for review ✓",done:"Already completed"}[r.r]||"Not available")}).catch(function(){toast("Network error")});
+}
+var busy=false;
+function watch(){
+  if(busy)return;busy=true;
+  call("ad_start").then(function(r){
+    if(r.r!=="ok"){busy=false;return toast(r.r==="cap"?"Daily ad limit reached":r.r==="noads"?"No ads available right now":"Try again")}
+    var n=r.wait;ovShow('<div class="bigic" style="width:64px;height:64px;font-size:28px">★</div><h2 style="margin:0 0 4px">'+esc(r.ad.title)+'</h2><p class="sub">Sponsored · stay for <b id="cd">'+n+'</b>s to earn</p><div class="prog"><i id="pg" style="width:0"></i></div>'+(r.ad.link?'<button class="btn g" style="width:100%;margin-top:14px" data-l="'+esc(r.ad.link)+'" onclick="openL(this.dataset.l)">Open sponsor</button>':""));
+    var t0=Date.now(),iv=setInterval(function(){var e=(Date.now()-t0)/1000,left=Math.max(0,Math.ceil(n-e));if($("cd"))$("cd").textContent=left;if($("pg"))$("pg").style.width=Math.min(100,e/n*100)+"%";if(e>=n+0.3){clearInterval(iv);call("ad_claim").then(function(x){ovHide();busy=false;if(x.s)keep(x.s);toast(x.r==="ok"?"+"+f4(S.cfg.ad_reward)+" TON · Ads Wallet":x.r==="cap"?"Daily ad limit reached":"Ad not counted, try again")}).catch(function(){ovHide();busy=false})}},250);
+  }).catch(function(){busy=false;toast("Network error")});
+}
+function withdraw(w){
+  var a=$("wa_"+w).value.trim(),m=parseFloat($("wm_"+w).value);if(!a)return toast("Enter your TON address");if(!(m>0))return toast("Enter an amount");
+  call("withdraw",{wallet:w,address:a,amount:m}).then(function(r){var msg={ok:"Withdrawal requested ✓",badaddr:"Invalid TON address",min:"Below the minimum amount",max:"Above the maximum amount",funds:"Insufficient balance",closed:"Withdrawals are unavailable",blocked:"Not allowed"}[r.r]||"Failed";if(r.s)keep(r.s);toast(msg)}).catch(function(){toast("Network error")});
+}
+boot();
+</script>
+</body>
+</html>
