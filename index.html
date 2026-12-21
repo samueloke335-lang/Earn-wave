@@ -179,7 +179,7 @@ function sendTask(id,p){
   call("task",{taskId:id,proof:p}).then(function(r){if(r.r==="notjoined")return toast("Join the channel first");if(r.s)keep(r.s);toast({ok:"Reward added ✓",pending:"Sent for review ✓",done:"Already completed"}[r.r]||"Not available")}).catch(function(){toast("Network error")});
 }
 var busy=false;
-function watch(){
+function watch(mode){
   if(busy)return;
   if(typeof window.show_12519109!=="function")return toast("Ads unavailable. Turn off ad blocker and retry.");
   busy=true;
@@ -187,14 +187,14 @@ function watch(){
     if(r.r!=="ok"){busy=false;return toast(r.r==="cap"?"Daily ad limit reached":r.r==="noads"?"No campaigns available right now":"Try again")}
     var t0=Date.now();
     var fin=function(){var w=Math.max(0,r.wait*1000+400-(Date.now()-t0));setTimeout(function(){call("ad_claim").then(function(x){busy=false;if(x.s)keep(x.s);toast(x.r==="ok"?"+"+f4(S.cfg.ad_reward)+" TON · Ads Wallet":x.r==="cap"?"Daily ad limit reached":"Ad not counted, try again")}).catch(function(){busy=false;toast("Network error")})},w)};
-    window.show_12519109().then(fin).catch(function(){return window.show_12519109("pop").then(fin)}).catch(function(){busy=false;toast("No ad available right now, try again shortly")});
+    var a1=mode==="pop"?"pop":undefined,a2=mode==="pop"?undefined:"pop";window.show_12519109(a1).then(fin).catch(function(){return window.show_12519109(a2).then(fin)}).catch(function(){busy=false;toast("No ad available right now, try again shortly")});
   }).catch(function(){busy=false;toast("Network error")});
 }
 function withdraw(w){
   var a=$("wa_"+w).value.trim(),m=parseFloat($("wm_"+w).value);if(!a)return toast("Enter your TON address");if(!(m>0))return toast("Enter an amount");
   call("withdraw",{wallet:w,address:a,amount:m}).then(function(r){var msg={ok:"Withdrawal requested ✓",badaddr:"Invalid TON address",min:"Below the minimum amount",max:"Above the maximum amount",funds:"Insufficient balance",closed:"Withdrawals are unavailable",blocked:"Not allowed"}[r.r]||"Failed";if(r.s)keep(r.s);toast(msg)}).catch(function(){toast("Network error")});
 }
-var PLAY="M8 5v14l11-7z",LINK="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1";
+var PLAY="M8 5v14l11-7z";
 function taskTabs(list){
   var c=S.cfg,u=S.user;
   var tabs='<div class="wt"><button class="'+(tt==="tasks"?"on":"")+'" onclick="tt=\'tasks\';render()">Tasks</button><button class="'+(tt==="ads"?"on":"")+'" onclick="tt=\'ads\';render()">Ads</button></div>';
@@ -202,23 +202,10 @@ function taskTabs(list){
   return '<h2>Ads Center</h2><p class="sub">Watch ads and earn TON in your Ads Wallet.</p>'+tabs
    +'<div class="card"><div class="item"><div class="ic">▶</div><div class="t"><b>Today</b><small>'+u.ads_today+' / '+c.cap+' ads watched</small></div><div class="rw">+'+f4(c.ad_reward)+' each</div></div><div class="prog"><i style="width:'+Math.min(100,u.ads_today/c.cap*100)+'%"></i></div></div>'
    +'<div class="ag"><div class="ac"><div class="ph">'+svg(PLAY,"#fff",2)+'</div><span class="pr">+'+f4(c.ad_reward)+'</span><b>Watch Ad</b><small>Instant reward after the ad</small><button class="btn p" onclick="watch()">Watch</button></div>'
-   +'<div class="ac"><div class="ph">'+svg(LINK,"#fff",2)+'</div><span class="pr">+'+f4(c.ad_reward)+'</span><b>Sponsored Link</b><small>Open the link and stay 10 seconds</small><button class="btn p" onclick="linkAd()">Open link</button></div></div>'
+   +'<div class="ac"><div class="ph">'+svg("M13 2L4 14h7l-1 8 9-12h-7z","#fff",2)+'</div><span class="pr">+'+f4(c.ad_reward)+'</span><b>Bonus Ad</b><small>Popup ad, same reward</small><button class="btn p" onclick="watch(\'pop\')">Watch</button></div></div>'
    +adBan("Boost your earnings","Sponsored · Watch to earn","Watch");
 }
-var pi=0;function popInit(){if(pi||typeof window.show_12519109!=="function")return;pi=1;try{window.show_12519109({type:"inApp",inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}})}catch(e){}}
-function linkAd(){
-  if(busy)return;busy=true;
-  var tries=0;
-  (function go1(){
-    call("ad_start").then(function(r){
-      if(r.r!=="ok"){busy=false;return toast(r.r==="cap"?"Daily ad limit reached":"No ads available right now")}
-      if(!r.ad.link){if(++tries<5)return go1();busy=false;return toast("No sponsored link available yet. Try Watch Ad.")}
-      openL(r.ad.link);var n=10,t0=Date.now();
-      ovShow('<div class="bigic" style="width:64px;height:64px;font-size:28px">★</div><h2 style="margin:0 0 4px">Sponsored link</h2><p class="sub">Keep the sponsor page open for <b id="cd">'+n+'</b>s to earn</p><div class="prog"><i id="pg" style="width:0"></i></div>');
-      var iv=setInterval(function(){var e=(Date.now()-t0)/1000,left=Math.max(0,Math.ceil(n-e));if($("cd"))$("cd").textContent=left;if($("pg"))$("pg").style.width=Math.min(100,e/n*100)+"%";if(e>=n){clearInterval(iv);call("ad_claim").then(function(x){ovHide();busy=false;if(x.s)keep(x.s);toast(x.r==="ok"?"+"+f4(S.cfg.ad_reward)+" TON · Ads Wallet":x.r==="cap"?"Daily ad limit reached":"Ad not counted, try again")}).catch(function(){ovHide();busy=false})}},250);
-    }).catch(function(){busy=false;toast("Network error")});
-  })();
-}
+var pi=0;function popInit(){if(pi||typeof window.show_12519109!=="function")return;pi=1;try{window.show_12519109({type:"inApp",inAppSettings:{frequency:1,capping:1,interval:300,timeout:60,everyPage:false}})}catch(e){}}
 boot();
 </script>
 </body>
